@@ -93,9 +93,8 @@ Repository: [varshinid-prog/vaada-khata](https://github.com/varshinid-prog/vaada
 | `feature/android-wakeword` | Android | Kotlin Android app, Jetpack Compose UI, wake-word/audio module, network clients |
 | `import/ai-layer` | Voice/AI | FastAPI voice gateway, Gnani STT/TTS adapters, dialogue and intent packages, optional Gemini integration |
 | `import/ledger-backend` | Ledger | FastAPI ledger API, merchant authentication, SQLite data layer, tests |
-| `import/s-vyasa` | Older import | Earlier imported ledger snapshot; use `import/ledger-backend` for the latest ledger work |
 
-These are separate branch snapshots, not a monorepo layout. Clone the required branch into its own working directory. Do not assume that files from one branch are present on another.
+These are separate branch snapshots, not a monorepo layout. The older `import/s-vyasa` snapshot is not part of the recommended setup; use `import/ledger-backend` for ledger development. Clone the required branch into its own working directory. Do not assume that files from one branch are present on another.
 
 ### Clone the components
 

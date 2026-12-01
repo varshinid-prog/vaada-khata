@@ -1,6 +1,28 @@
+.env
+*.db
+__pycache__/
+.venv/
+*.pyc
+backend/out/
+
+# local secrets variants (the template .env.example stays tracked)
+.env.*
+!.env.example
+
+# local data / caches
+*.sqlite
+*.sqlite3
+.pytest_cache/
+
+# biometric data and model cache: never commit
+.voiceprints/
+*.vp
+.speaker_model/
 
 # Local-only files and secrets
 *.dmg
 *.backup
 .env
 backend/.env
+__pycache__/
+*.py[cod]

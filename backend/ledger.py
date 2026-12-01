@@ -235,6 +235,43 @@ def get_customer_balance(
     }
 
 
+def daily_summary(conn: sqlite3.Connection, day: str, user_id: Optional[int] = None) -> Dict[str, Any]:
+    """Merchant-scoped totals for one calendar day (YYYY-MM-DD) plus the current outstanding total.
+
+    credits / payments count only live entries: a reversed original (status REVERSED) and its compensating row are both excluded, so a
+    removed entry never inflates the day. Outstanding = sum of positive per-customer balances (credits minus payments over ALL rows, the
+    same authoritative formula as get_customer_balance). Integer paise only."""
+    import re as _re
+    if not isinstance(day, str) or not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+        raise ValueError("day must be YYYY-MM-DD")
+    if user_id is None:
+        user_id = getattr(conn, "current_user_id", None)
+    if user_id is None:
+        raise ValueError("Merchant user_id is required. Unauthenticated operation is rejected.")
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT
+            COALESCE(SUM(CASE WHEN type = 'CREDIT' THEN amount_paise ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN type = 'PAYMENT' THEN amount_paise ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN type = 'CREDIT' THEN 1 ELSE 0 END), 0),
+            COALESCE(SUM(CASE WHEN type = 'PAYMENT' THEN 1 ELSE 0 END), 0)
+        FROM transactions
+        WHERE user_id = ? AND substr(transaction_date, 1, 10) = ?
+          AND status = 'COMMITTED' AND reversed_transaction_id IS NULL
+        """, (user_id, day))
+    credit, payment, n_credit, n_payment = cur.fetchone()
+    cur.execute(
+        """
+        SELECT COALESCE(SUM(bal), 0), COUNT(*) FROM (
+            SELECT SUM(CASE WHEN type = 'CREDIT' THEN amount_paise ELSE -amount_paise END) AS bal
+            FROM transactions WHERE user_id = ? GROUP BY customer_id HAVING bal > 0)
+        """, (user_id,))
+    outstanding, owing = cur.fetchone()
+    return {"date": day, "credit_paise": int(credit), "payment_paise": int(payment), "credit_count": int(n_credit),
+            "payment_count": int(n_payment), "outstanding_paise": int(outstanding), "customers_owing": int(owing)}
+
+
 def get_customer_transactions(
     conn: sqlite3.Connection,
     customer_id: int,

@@ -462,6 +462,26 @@ def reverse_transaction_endpoint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(ie))
 
 
+@app.get(
+    "/summary/daily",
+    tags=["Ledger"],
+    summary="Merchant-scoped totals for one day (default: today) and the outstanding total",
+)
+def daily_summary_endpoint(
+    date: Optional[str] = None,
+    current_user: User = Depends(get_current_merchant),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Credits and payments recorded on `date` (YYYY-MM-DD, default today) by THIS merchant, excluding reversed entries, plus the
+    outstanding total. Read-only. Integer paise."""
+    from datetime import date as _date
+    db.current_user_id = current_user.user_id
+    try:
+        return ledger.daily_summary(db, date or _date.today().isoformat())
+    except ValueError as ve:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(ve))
+
+
 # ---------------------------------------------------------------------------
 # Backend-Controlled Confirmation Workflow & AI Interface
 # ---------------------------------------------------------------------------

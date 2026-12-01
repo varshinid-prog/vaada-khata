@@ -26,3 +26,8 @@ local.properties
 
 # Private project notes
 VAADA_KHATA_skill.md
+
+# Local files
+.idea/
+*.pkg
+screen_khata.png

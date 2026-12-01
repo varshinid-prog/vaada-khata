@@ -1,0 +1,6 @@
+
+# Local-only files and secrets
+*.dmg
+*.backup
+.env
+backend/.env
